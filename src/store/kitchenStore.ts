@@ -56,7 +56,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       } else if (event.type === 'ORDER_STATUS_CHANGED') {
         const { orderId, status } = event.payload as { orderId: string; status: OrderStatus };
         set((state) => ({
-          orders: state.orders.map((o) => (o.id === orderId ? { ...o, status } : o)),
+          orders: state.orders.map((o) => (o.id === orderId ? { ...o, status, updated_at: new Date().toISOString() } : o)),
         }));
       } else if (event.type === 'SUPABASE_ORDER_CHANGE') {
         const change = event.payload as { eventType?: string; table?: string; new?: { id?: string } };

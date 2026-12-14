@@ -8,6 +8,7 @@ import { CheckCircle2, Flame, Search, RefreshCw } from 'lucide-react';
 import { playTapSound } from '@/lib/sound';
 import { CountPill, EmptyState, PageContainer, PageHeader, btn, inputClass } from './ui';
 import { placeLabel } from '@/lib/places';
+import { servedOn } from '@/lib/revenue';
 
 type ColumnId = 'nouvelle' | 'servie';
 
@@ -15,10 +16,16 @@ export const KitchenKanban: React.FC = () => {
   const { orders, isLoading, fetchOrders, updateStatus, initRealtime } = useKitchenStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMobileColumn, setActiveMobileColumn] = useState<ColumnId>('nouvelle');
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     const unsubscribe = initRealtime();
-    return () => unsubscribe();
+    // Screen left open overnight: « Servies » starts empty again at midnight
+    const clock = setInterval(() => setNow(new Date()), 60000);
+    return () => {
+      unsubscribe();
+      clearInterval(clock);
+    };
   }, [initRealtime]);
 
   const filteredOrders = orders.filter((o) => {
@@ -54,12 +61,12 @@ export const KitchenKanban: React.FC = () => {
     },
     {
       id: 'servie',
-      title: 'Servies',
-      help: 'Historique du service. Une erreur ? « Remettre à préparer » la renvoie à gauche.',
+      title: searchQuery ? 'Servies' : 'Servies aujourd’hui',
+      help: 'Une erreur ? « Remettre à préparer » la renvoie à gauche. Pour une commande plus ancienne, utilisez la recherche.',
       icon: <CheckCircle2 className="w-4 h-4" />,
       accent: 'text-emerald-700 bg-emerald-50',
-      filter: (o) => o.status === 'servie',
-      sort: (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      filter: (o) => (searchQuery ? o.status === 'servie' : servedOn(o, now)),
+      sort: (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
       emptyTitle: 'Aucune commande servie',
       emptyHint: 'Les commandes marquées servies apparaîtront ici.',
     },
@@ -75,7 +82,7 @@ export const KitchenKanban: React.FC = () => {
   };
 
   const activeCount = orders.filter((o) => o.status !== 'servie' && o.status !== 'annulee').length;
-  const servedCount = orders.filter((o) => o.status === 'servie').length;
+  const servedCount = orders.filter((o) => servedOn(o, now)).length;
 
   const renderColumn = (col: (typeof columns)[number]) => {
     const colOrders = filteredOrders.filter(col.filter).sort(col.sort);
@@ -117,7 +124,7 @@ export const KitchenKanban: React.FC = () => {
         meta={
           <>
             <CountPill tone="brand">{activeCount} à préparer</CountPill>
-            <CountPill tone="success">{servedCount} servies</CountPill>
+            <CountPill tone="success">{servedCount} servie{servedCount > 1 ? 's' : ''} aujourd’hui</CountPill>
           </>
         }
         actions={

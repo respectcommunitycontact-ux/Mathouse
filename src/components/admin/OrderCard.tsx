@@ -14,16 +14,19 @@ interface OrderCardProps {
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onUpdateStatus }) => {
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
+  const isServed = order.status === 'servie';
 
   useEffect(() => {
     const calculateElapsed = () => {
       const created = new Date(order.created_at).getTime();
-      setElapsedMinutes(Math.max(0, Math.floor((Date.now() - created) / 60000)));
+      const end = isServed ? new Date(order.updated_at).getTime() : Date.now();
+      setElapsedMinutes(Math.max(0, Math.floor((end - created) / 60000)));
     };
     calculateElapsed();
+    if (isServed) return;
     const interval = setInterval(calculateElapsed, 30000);
     return () => clearInterval(interval);
-  }, [order.created_at]);
+  }, [order.created_at, order.updated_at, isServed]);
 
   // Group items by guest
   const groupedItems = order.items.reduce<Record<string, typeof order.items>>((acc, it) => {
@@ -34,7 +37,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onUpdateStatus }) =
   }, {});
   const groups = Object.entries(groupedItems);
 
-  const isServed = order.status === 'servie';
   const place = placeByNumber(order.table_number);
   const delivery = isDelivery(order.table_number);
   const late = !isServed && elapsedMinutes > 20;
@@ -96,10 +98,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onUpdateStatus }) =
         </div>
         <span
           className={`px-2 py-1 rounded-md text-xs font-semibold border flex items-center gap-1 shrink-0 ${waitClass}`}
-          title="Temps écoulé depuis la commande"
+          title={isServed ? 'Temps entre la commande et le service' : 'Temps écoulé depuis la commande'}
         >
           <Clock className="w-3.5 h-3.5" />
-          {formattedElapsed}
+          {isServed ? `Servie en ${elapsedMinutes === 0 ? 'moins d’1 min' : formattedElapsed}` : formattedElapsed}
         </span>
       </header>
 
