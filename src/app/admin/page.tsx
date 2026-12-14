@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { playTapSound } from '@/lib/sound';
 import { placeLabel } from '@/lib/places';
+import { dailyRevenue } from '@/lib/revenue';
+import { MonthlyRevenue } from '@/components/admin/MonthlyRevenue';
 import {
   AvailabilitySwitch,
   Card,
@@ -43,6 +45,7 @@ export default function AdminDashboardPage() {
   const [tables, setTables] = useState<TableRecord[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [dishSearch, setDishSearch] = useState('');
+  const [now, setNow] = useState(() => new Date());
 
   const loadData = async () => {
     DataService.initData();
@@ -61,26 +64,29 @@ export default function AdminDashboardPage() {
     const unsubscribe = DataService.subscribe(() => {
       loadData();
     });
-    return () => unsubscribe();
+    // Screen left open overnight: the day's figures go back to zero at midnight
+    const clock = setInterval(() => setNow(new Date()), 60000);
+    return () => {
+      unsubscribe();
+      clearInterval(clock);
+    };
   }, []);
 
   // Metrics
   const activeOrders = orders.filter((o) => o.status !== 'servie' && o.status !== 'annulee');
-  const servedOrders = orders.filter((o) => o.status === 'servie');
+  const servedToday = orders.filter(
+    (o) => o.status === 'servie' && new Date(o.created_at).toDateString() === now.toDateString()
+  ).length;
   const serverCalls = tables.filter((t) => t.status === 'serveur_appele');
   const billRequests = tables.filter((t) => t.status === 'addition_demandee');
   const freeTables = tables.filter((t) => t.status === 'libre');
   const busyTables = tables.length - freeTables.length;
   const outOfStock = menuItems.filter((m) => !m.is_available);
 
-  const billedOrders = orders.filter((o) => o.status !== 'annulee');
-  const revenue = {
-    cdf: billedOrders.reduce((sum, o) => sum + (o.total || 0), 0),
-    usd: billedOrders.reduce((sum, o) => sum + (o.total_usd || 0), 0),
-  };
-  const averageBasket = billedOrders.length > 0 ? revenue.cdf / billedOrders.length : 0;
+  const revenue = dailyRevenue(orders, now)[now.getDate() - 1];
+  const averageBasket = revenue.orders > 0 ? revenue.cdf / revenue.orders : 0;
 
-  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const today = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // Handlers
   const handleResolveServerCall = async (tableNumber: number) => {
@@ -107,7 +113,7 @@ export default function AdminDashboardPage() {
     {
       label: 'Commandes en cours',
       value: String(activeOrders.length),
-      sub: `${servedOrders.length} déjà servie${servedOrders.length > 1 ? 's' : ''}`,
+      sub: `${servedToday} servie${servedToday > 1 ? 's' : ''} aujourd’hui`,
       icon: ChefHat,
       href: '/admin/cuisine',
       tone: 'text-[#E85D04] bg-orange-50',
@@ -239,6 +245,8 @@ export default function AdminDashboardPage() {
           );
         })}
       </div>
+
+      <MonthlyRevenue orders={orders} now={now} />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 space-y-6">
