@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { playTapSound } from '@/lib/sound';
 import { placeLabel } from '@/lib/places';
-import { dailyRevenue } from '@/lib/revenue';
+import { dailyRevenue, servedOn } from '@/lib/revenue';
 import { MonthlyRevenue } from '@/components/admin/MonthlyRevenue';
 import {
   AvailabilitySwitch,
@@ -74,9 +74,7 @@ export default function AdminDashboardPage() {
 
   // Metrics
   const activeOrders = orders.filter((o) => o.status !== 'servie' && o.status !== 'annulee');
-  const servedToday = orders.filter(
-    (o) => o.status === 'servie' && new Date(o.created_at).toDateString() === now.toDateString()
-  ).length;
+  const servedToday = orders.filter((o) => servedOn(o, now)).length;
   const serverCalls = tables.filter((t) => t.status === 'serveur_appele');
   const billRequests = tables.filter((t) => t.status === 'addition_demandee');
   const freeTables = tables.filter((t) => t.status === 'libre');

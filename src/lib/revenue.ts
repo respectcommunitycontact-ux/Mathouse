@@ -6,6 +6,10 @@ export interface DayRevenue extends MoneyTotals {
   orders: number;
 }
 
+/** Served on that calendar day (`updated_at` is when the order was marked served). */
+export const servedOn = (o: Order, day: Date) =>
+  o.status === 'servie' && new Date(o.updated_at).toDateString() === day.toDateString();
+
 /**
  * One entry per day of `month` (local time of the device), cancelled orders excluded.
  * shortcut: Supabase returns at most 1000 orders (the newest), compute this in SQL before reaching that.
