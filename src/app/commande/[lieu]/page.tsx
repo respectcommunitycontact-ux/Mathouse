@@ -28,6 +28,7 @@ export default function GuestOrderPage({ params }: { params: { lieu: string } })
   useEffect(() => {
     if (!place || !valid) return;
     DataService.initData();
+    DataService.getMenuItems(); // ready before the customer opens the menu
     startGuestSession(place.number);
     setStarted(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
