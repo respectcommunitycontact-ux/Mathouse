@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { playTapSound } from '@/lib/sound';
 import { placeLabel } from '@/lib/places';
+import { formatDuration } from '@/lib/duration';
 import { dailyRevenue, servedOn } from '@/lib/revenue';
 import { MonthlyRevenue } from '@/components/admin/MonthlyRevenue';
 import {
@@ -298,7 +299,7 @@ export default function AdminDashboardPage() {
                                 }`}
                               >
                                 <Clock className="w-3.5 h-3.5" />
-                                {wait} min
+                                {formatDuration(wait)}
                               </span>
                             </td>
                             <td className="px-5 py-3 text-right font-semibold text-slate-900">{formatTotals({ cdf: ord.total, usd: ord.total_usd || 0 })}</td>

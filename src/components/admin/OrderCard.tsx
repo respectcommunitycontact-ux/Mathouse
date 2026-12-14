@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Order, OrderStatus } from '@/types';
 import { Clock, CheckCheck, RotateCcw, AlertTriangle, MessageCircle, User, Users, BellRing } from 'lucide-react';
 import { playTapSound } from '@/lib/sound';
+import { formatDuration } from '@/lib/duration';
 import { btn, formatMoney, formatTotals } from './ui';
 import { placeByNumber, isDelivery } from '@/lib/places';
 
@@ -48,12 +49,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onUpdateStatus }) =
     ? 'bg-amber-50 text-amber-800 border-amber-200'
     : 'bg-slate-50 text-slate-600 border-slate-200';
 
-  const formattedElapsed =
-    elapsedMinutes === 0
-      ? 'À l’instant'
-      : elapsedMinutes >= 60
-      ? `${Math.floor(elapsedMinutes / 60)} h ${String(elapsedMinutes % 60).padStart(2, '0')}`
-      : `${elapsedMinutes} min`;
+  const formattedElapsed = elapsedMinutes === 0 ? 'À l’instant' : formatDuration(elapsedMinutes);
 
   const whatsapp = order.customer?.whatsapp?.replace(/[^\d+]/g, '').replace(/^\+/, '');
 
