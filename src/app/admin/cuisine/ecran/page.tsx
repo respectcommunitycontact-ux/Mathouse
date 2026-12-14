@@ -43,14 +43,14 @@ const Dishes: React.FC<{ order: Order; className?: string; style?: React.CSSProp
 /** Kitchen TV (HDMI): orders to prepare, readable from afar, with a full-screen pop-up for each new one. */
 export default function KitchenScreenPage() {
   const { orders, isLoading, fetchOrders, initRealtime } = useKitchenStore();
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(0);
   const [started, setStarted] = useState(false);
   const [online, setOnline] = useState(true);
   const [queue, setQueue] = useState<string[]>([]);
   const seen = useRef<Set<string> | null>(null);
 
   useEffect(() => {
-    setNow(Date.now()); // the pre-built page carries the time it was built at
+    setNow(Date.now()); // not before: the pre-built page would keep the server's time
     const unsubscribe = initRealtime();
     const clock = setInterval(() => setNow(Date.now()), 30000);
     // Nobody touches this screen: catch up by itself on orders missed during a connection loss
