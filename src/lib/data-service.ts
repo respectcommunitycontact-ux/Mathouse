@@ -14,6 +14,8 @@ const STORAGE_KEYS = {
 // ---------- Speed helpers ----------
 const MENU_CACHE_KEY = 'resto_menu_cache_v1';
 let menuMemory: MenuItem[] | null = null;
+/** Last orders received: shown during a connection loss instead of an empty list */
+let ordersMemory: Order[] | null = null;
 let menuInFlight: Promise<MenuItem[]> | null = null;
 let tablesInFlight: Promise<TableRecord[]> | null = null;
 /** Database functions found missing once are not retried (saves a round trip each time). */
@@ -163,10 +165,14 @@ export const DataService = {
           .from('orders')
           .select('*, items:order_items(*), customer:customers(*)')
           .order('created_at', { ascending: false });
-        if (!error && data) return data as Order[];
+        if (!error && data) {
+          ordersMemory = data as Order[];
+          return ordersMemory;
+        }
       } catch (e) {
         console.warn('Supabase fetch orders failed, using local fallback', e);
       }
+      if (ordersMemory) return ordersMemory;
     }
     if (typeof window === 'undefined') return INITIAL_ORDERS;
     const raw = localStorage.getItem(STORAGE_KEYS.ORDERS);

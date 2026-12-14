@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useKitchenStore } from '@/store/kitchenStore';
 import { OrderCard } from './OrderCard';
 import { Order } from '@/types';
-import { CheckCircle2, Flame, Search, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Flame, Monitor, Search, RefreshCw } from 'lucide-react';
 import { playTapSound } from '@/lib/sound';
 import { CountPill, EmptyState, PageContainer, PageHeader, btn, inputClass } from './ui';
 import { placeLabel } from '@/lib/places';
@@ -150,6 +151,10 @@ export const KitchenKanban: React.FC = () => {
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
               Actualiser
             </button>
+            <Link href="/admin/cuisine/ecran" target="_blank" className={btn.secondary} title="À afficher sur la télé de la cuisine (HDMI)">
+              <Monitor className="w-4 h-4" />
+              Écran cuisine
+            </Link>
           </>
         }
       />
